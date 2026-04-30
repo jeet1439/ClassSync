@@ -1,9 +1,13 @@
 import streamlit as st
 from src.components.header import header_home
+from src.ui.base_layout import style_background_home, style_background_home, style_base_layout
+
+
 
 def home_screen():
     header_home()
-
+    style_base_layout()
+    style_background_home()
     st.markdown("""
         <h2 style='text-align: center; color: #333;'>Welcome</h2>
         <p style='text-align: center; color: #666; font-size: 16px;'>
