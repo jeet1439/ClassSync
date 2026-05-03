@@ -16,7 +16,6 @@ def teacher_screen():
 
 def treacher_dashboard():
     teacher_data = st.session_state.teacher_data
-    
     st.header(f"""Welcome, {teacher_data['name']}!""")
 
 def login_teacher(username, password):
@@ -35,7 +34,6 @@ def login_teacher(username, password):
 
     return False    
       
-
 def teacher_screen_login():   
 
     st.markdown("""
@@ -63,6 +61,8 @@ def teacher_screen_login():
             st.session_state.teacher_login_type = 'register'
             st.rerun()
 
+
+
 def register_teacher(teacher_username, teacher_pass, teacher_name, teacher_pass_confirm):
     if not teacher_username or not teacher_pass or not teacher_name or not teacher_pass_confirm:
             st.error("All fields are required")
@@ -88,7 +88,6 @@ def register_teacher(teacher_username, teacher_pass, teacher_name, teacher_pass_
         st.error(f"An error occurred: {str(e)}")
         return False, f"An error occurred: {str(e)}"
         
-
 def teacher_screen_register():
 
     st.markdown("""

@@ -72,7 +72,9 @@ def style_background_dashboard():
             align-items: center;
             justify-content: flex-start;
             padding: 20px;
+            margin-top: -110px;
             }
+            
     </style>
         """
         ,   unsafe_allow_html=True)
