@@ -1,33 +1,40 @@
-import streamlit as st
-from src.components.header import header_home
-from src.ui.base_layout import style_background_home, style_background_home, style_base_layout
+from pathlib import Path
 
+import streamlit as st
+from src.ui.base_layout import style_home_layout
+
+
+ASSETS_DIR = Path(__file__).resolve().parents[1] / "assets"
 
 
 def home_screen():
-    header_home()
-    style_base_layout()
-    style_background_home()
-    st.markdown("""
-        <h2 style='text-align: center; color: #333;'>Welcome</h2>
-        <p style='text-align: center; color: #666; font-size: 16px;'>
-            Please select your login type
-        </p>
-        <br>
-    """, unsafe_allow_html=True)
+    style_home_layout()
+    st.markdown(
+        """
+        <div class="home-intro">
+            <h1>Attendance, with ClassSync</h1>
+            <p>Choose your portal to get started.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-    col1, col2 = st.columns(2, gap="large")
+    teacher_col, student_col = st.columns(2, gap="large")
 
-    with col1:
-        if st.button("Teacher Portal", use_container_width=True):
-            st.session_state['login_type'] = 'teacher'
-            st.rerun()
+    with teacher_col:
+        with st.container(border=True):
+            st.image(str(ASSETS_DIR / "teacher.png"), use_container_width=True)
+            st.markdown('<div class="portal-title">Teacher portal</div>', unsafe_allow_html=True)
+            st.markdown('<p class="portal-copy">Manage classes and attendance.</p>', unsafe_allow_html=True)
+            if st.button("Continue as teacher", key="teacher_portal", use_container_width=True):
+                st.session_state["login_type"] = "teacher"
+                st.rerun()
 
-        st.markdown("</div>", unsafe_allow_html=True)
-
-    with col2:
-        if st.button("Student Portal", use_container_width=True):
-            st.session_state['login_type'] = 'student'
-            st.rerun()
-
-        st.markdown("</div>", unsafe_allow_html=True)
+    with student_col:
+        with st.container(border=True):
+            st.image(str(ASSETS_DIR / "student.png"), use_container_width=True)
+            st.markdown('<div class="portal-title">Student portal</div>', unsafe_allow_html=True)
+            st.markdown('<p class="portal-copy">View your attendance and class details.</p>', unsafe_allow_html=True)
+            if st.button("Continue as student", key="student_portal", use_container_width=True):
+                st.session_state["login_type"] = "student"
+                st.rerun()

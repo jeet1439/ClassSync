@@ -2,142 +2,106 @@ import dlib
 import numpy as np
 import face_recognition_models
 from sklearn.svm import SVC
-import stremlit as st
+import streamlit as st
+
 from src.database.db import get_all_students
 
 
-# Cache the dlib models so they are loaded only once (improves performance)
 @st.cache_resource
 def load_dlib_models():
-    # Face detector (HOG-based frontal face detector)
-    detector = dlib.get_frontal_face_detector()
+    detector = dlib.get_frontal_face_detector() 
 
-    # Shape predictor (detects facial landmarks like eyes, nose, etc.)
+
     sp = dlib.shape_predictor(
         face_recognition_models.pose_predictor_model_location()
     )
 
-    # Face recognition model (used to generate 128-d embeddings)
     facerec = dlib.face_recognition_model_v1(
         face_recognition_models.face_recognition_model_location()
     )
 
-    # Return all loaded models
     return detector, sp, facerec
 
-
-# Convert an image into face embeddings (numerical representation of faces)
-def get_face_embedding(image_np):
+def get_face_embeddings(image_np):
     detector, sp, facerec = load_dlib_models()
-    
-    # Detect all faces in the image
+    #the number the the rotation
     faces = detector(image_np, 1)
 
-    encodings = []
-    for face in faces:
-        # Get facial landmarks for each detected face
-        shape = sp(image_np, face)
-
-        # Generate a 128-d face embedding vector
-        face_descriptor = facerec.compute_face_descriptor(image_np, shape, 1)
-
-        # Store embedding as numpy array
-        encodings.append(np.array(face_descriptor))
+    encodings= []
     
-    # Return list of embeddings (one per detected face)
+    #take each faces and make the embeddings
+    for face in faces:
+        shape = sp(image_np, face)
+        face_descriptor = facerec.compute_face_descriptor(image_np, shape, 1) #128 embedding
+
+        encodings.append(np.array(face_descriptor))
     return encodings
 
-
-# Train and cache the SVM model using stored student embeddings
 @st.cache_resource
-def get_trained_modal():
-    X = []  # Feature vectors (face embeddings)
-    Y = []  # Labels (student IDs)
+def get_trained_model():
+    X = []
+    y = []
 
-    # Fetch all students from database
-    students_db = get_all_students()
 
-    # If no students exist, return None
-    if not students_db:
+    student_db = get_all_students()
+
+    if not student_db:
         return None
-
-    # Extract embeddings and labels from database
-    for student in students_db:
-        embedding = student.get("face_embedding")
-        if embedding:
-            X.append(np.array(embedding))  # Add embedding
-            Y.append(student.get('student_id'))  # Add corresponding ID
-
-    # If no valid embeddings found, return None
-    if len(X) == 0:
-        return None
-
-    # Create SVM classifier
-    clf = SVC(kernel='linear', probability=True, class_weight='balanced')    
-
-    try: 
-        # Train classifier using embeddings (X) and labels (Y)
-        clf.fit(X, Y)
-    except Exception as e:
-        st.error(f"Error training the model: {e}")
-        return None            
     
-    # Return trained model along with training data
-    return {"clf": clf, "X": X, "Y": Y}
+    for student in student_db:
+        embedding = student.get('face_embedding')
+        if embedding:
+            X.append(np.array(embedding))
+            y.append(student.get('student_id'))
+
+    if len(X) ==0:
+        return 0
+    
+    clf = SVC(kernel='linear', probability=True, class_weight='balanced')
+
+    try:
+        clf.fit(X, y)
+    except ValueError:
+        pass
+
+    return {'clf': clf, 'X':X, "y":y}
 
 
-# Function to force retraining by clearing cache
 def train_classifier():
-    st.cache_resource.clear()  # Clear cached model
-    modal_data = get_trained_modal()  # Retrain model
-    return bool(modal_data)  # Return True if successful
+    st.cache_resource.clear()
+    model_data = get_trained_model()
+    return bool(model_data)
 
-
-# Predict attendance from a classroom image
 def predict_attendance(class_image_np):
-    # Get embeddings of all detected faces in the image
-    encodings = get_face_embedding(class_image_np)
+    encodings = get_face_embeddings(class_image_np)
 
-    detected_students = {}
+    detected_student = {}
 
-    # Load trained model
-    modal_data = get_trained_modal()
 
-    # If model is not available, return empty result
-    if not modal_data:
-        return detected_students, [] , len(encodings)
+    model_data = get_trained_model()
 
-    clf = modal_data['clf']
-    X_train = modal_data['X']  
-    Y_train = modal_data['Y']
+    if not model_data:
+        return detected_student, [], len(encodings)
+    
+    clf = model_data['clf']
+    X_train = model_data['X']
+    y_train = model_data['y']
 
-    # Get unique list of all students in training data
-    all_students = sorted(list(set(Y_train)))
+    all_students = sorted(list(set(y_train)))
 
-    # Loop through each detected face embedding
     for encoding in encodings:
-        # If more than 1 student exists, use classifier prediction
-        if len(all_students) >= 2:
-            predicted_id = int(clf.predict([encoding])[0])
+        if len(all_students)>= 2:
+            predicted_id= int(clf.predict([encoding])[0])
         else:
-            # If only one student, directly assign that student
-            predicted_id = int(all_students[0])     
+            predicted_id = int(all_students[0])
 
-        # Get stored embedding of predicted student
-        student_embedding = X_train[Y_train.index(predicted_id)]
+        student_embedding = X_train[y_train.index(predicted_id)]
 
-        # Calculate Euclidean distance between embeddings
         best_match_score = np.linalg.norm(student_embedding - encoding)
 
-        # Threshold to decide if face matches (lower = stricter)
         resemblance_threshold = 0.6
 
-        # If match is strong enough, mark student as detected
         if best_match_score <= resemblance_threshold:
-            detected_students[predicted_id] = True
+            detected_student[predicted_id] = True
+    return detected_student, all_students, len(encodings)
 
-    # Return:
-    # 1. detected students
-    # 2. all known students
-    # 3. number of faces detected
-    return detected_students, all_students, len(encodings)
