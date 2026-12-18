@@ -97,8 +97,13 @@ def style_background_dashboard():
     st.markdown(
         """
         <style>
-            .stApp {
-                background-color: #E0E3FF !important;
+            /* Streamlit's main content surface can cover the app root. Apply
+               the dashboard color to both layers so it stays visible across
+               portals and Streamlit layout versions. */
+            .stApp,
+            [data-testid="stAppViewContainer"],
+            [data-testid="stMain"] {
+                background: #E0E3FF !important;
             }
         </style>
         """,
@@ -128,6 +133,30 @@ def style_base_layout():
             }
             .stApp [data-testid="stCaptionContainer"] p { color: #596579; }
             .stApp [data-testid="stAlert"] p { color: inherit; }
+            /* Override dark Streamlit themes for editable text fields. */
+            .stApp [data-testid="stTextInput"] input,
+            .stApp [data-testid="stTextArea"] textarea,
+            .stApp [data-baseweb="input"] input,
+            .stApp [data-baseweb="textarea"] textarea {
+                background-color: #fff !important;
+                color: #172033 !important;
+                border-color: #c8cdef !important;
+                caret-color: #5865F2;
+            }
+            .stApp [data-testid="stTextInput"] input::placeholder,
+            .stApp [data-testid="stTextArea"] textarea::placeholder,
+            .stApp [data-baseweb="input"] input::placeholder,
+            .stApp [data-baseweb="textarea"] textarea::placeholder {
+                color: #77819a !important;
+                opacity: 1;
+            }
+            .stApp [data-testid="stTextInput"] input:focus,
+            .stApp [data-testid="stTextArea"] textarea:focus,
+            .stApp [data-baseweb="input"] input:focus,
+            .stApp [data-baseweb="textarea"] textarea:focus {
+                border-color: #5865F2 !important;
+                box-shadow: 0 0 0 1px #5865F2 !important;
+            }
             .st-key-portal-navbar {
                 position: relative;
                 left: 50%;
