@@ -116,6 +116,18 @@ def style_base_layout():
             .block-container {
                 padding-top: .25rem !important;
             }
+            /* Keep portal copy readable when the deployed Streamlit theme differs. */
+            .stApp, [data-testid="stAppViewContainer"] {
+                color: #172033 !important;
+            }
+            .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5,
+            .stApp [data-testid="stMarkdownContainer"] p,
+            .stApp [data-testid="stWidgetLabel"] p,
+            .stApp label {
+                color: #172033;
+            }
+            .stApp [data-testid="stCaptionContainer"] p { color: #596579; }
+            .stApp [data-testid="stAlert"] p { color: inherit; }
             .st-key-portal-navbar {
                 position: relative;
                 left: 50%;
@@ -133,6 +145,7 @@ def style_base_layout():
                 padding: .35rem 1.25rem;
                 margin-bottom: 1.75rem;
             }
+            .st-key-portal-navbar h1 { color: #172033 !important; }
             .st-key-portal-navbar h1 {
                 font-size: clamp(1.65rem, 3vw, 2.35rem) !important;
                 line-height: 1.1 !important;
@@ -171,7 +184,7 @@ def style_base_layout():
                     font-size: .85rem;
                 }
             }
-            button{
+            .stApp button{
                 border-radius: 1.5rem !important;
                 background-color: #5865F2 !important;
                 color: white !important;
@@ -180,7 +193,7 @@ def style_base_layout():
                 transition: transform 0.25s ease-in-out !important;
                 }
 
-            button[kind="secondary"]{
+            .stApp button[kind="secondary"]{
                 border-radius: 1.5rem !important;
                 background-color: #8993F5 !important;
                 color: white !important;
@@ -189,7 +202,7 @@ def style_base_layout():
                 transition: transform 0.25s ease-in-out !important;
                 }
 
-            button[kind="tertiary"]{
+            .stApp button[kind="tertiary"]{
                 border-radius: 1.5rem !important;
                 background-color: #4B5573 !important;
                 color: white !important;
@@ -198,7 +211,7 @@ def style_base_layout():
                 transition: transform 0.25s ease-in-out !important;
                 }
 
-            button:hover{
+            .stApp button:hover{
                 transform: scale(1.03);
                 filter: brightness(.94);
             }
