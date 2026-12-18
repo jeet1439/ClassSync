@@ -24,6 +24,7 @@ from src.componets.dialog_voice_attendance import voice_attendance_dialog
 
 def teacher_screen():
 
+    style_background_dashboard()
     style_base_layout()
 
     if "teacher_data" in st.session_state:
